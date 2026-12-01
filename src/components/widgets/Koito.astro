@@ -5,33 +5,55 @@ import { Image } from "astro:assets";
 import avatar from "../../assets/images/avatar.png";
 import tribal from "../../assets/images/tribal.png";
 
-const API_KEY = process.env.LASTFM_API_KEY || import.meta.env.LASTFM_API_KEY;
-const USER = process.env.LASTFM_USER || import.meta.env.LASTFM_USER;
-const BASE_URL = process.env.LASTFM_BASE_URL || import.meta.env.LASTFM_BASE_URL;
+const BASE_URL = process.env.KOITO_BASE_URL || import.meta.env.KOITO_BASE_URL;
 
 let track = null;
+let album_title = null;
 
 try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1500);
-    const res = await fetch(
-        `${BASE_URL}?method=user.getrecenttracks&user=${USER}&api_key=${API_KEY}&format=json`,
+    const timeoutId = setTimeout(() => controller.abort(), 3000);
+    const track_res = await fetch(
+        `${BASE_URL}apis/web/v1/listens?period=all_time&limit=1`,
         {
             signal: controller.signal,
         },
     );
-    const data = await res.json();
+    const data = await track_res.json();
+    track = data.items[0].track;
+
+    const track_id_res = await fetch(
+        `${BASE_URL}apis/web/v1/track/${track.id}`,
+        {
+            signal: controller.signal,
+        },
+    );
+
+    const id_data = await track_id_res.json();
+    const album_id = id_data.album_id;
+
+    const album_res = await fetch(
+        `${BASE_URL}apis/web/v1/album/${album_id}`,
+        {
+            signal: controller.signal,
+        },
+    );
+
+    const album_data = await album_res.json();
+    album_title = album_data.title;
+
     clearTimeout(timeoutId);
-    track = data.recenttracks.track[0];
+
 } catch (e) {
-    console.error("Failed to fetch Last.fm", e);
+    console.error("Failed to fetch Koito", e);
 }
 
-const trackName = track?.name;
-const artistName = track?.artist?.["#text"];
-const albumName = track?.album?.["#text"];
-const trackURL = track?.url;
-const trackImage = track?.image?.[3]?.["#text"] || avatar.src;
+const trackName = track?.title;
+const artistName = track?.artists?.[0]?.name
+const albumName = album_title;
+const trackImage = (BASE_URL.slice(0, -1) + track?.image?.medium) || avatar.src;
+
+const trackLink = BASE_URL + "track/" + track?.id;
 ---
 
 <div
@@ -58,7 +80,7 @@ const trackImage = track?.image?.[3]?.["#text"] || avatar.src;
                     <p class="text-xl z-1">{albumName}</p>
                     <a
                         class="text-red-400 z-1"
-                        href={trackURL}
+                        href={trackLink}
                         target="_blank"
                         rel="noopener noreferrer"
                     >

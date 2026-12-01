@@ -9,9 +9,7 @@ The astro-flavored remix of my personal website, made for the [Hackclub Midnight
 You need to set environment variables for the server as in `.env_sample`
 
 ```
-LASTFM_API_KEY=your_lastfm_key
-LASTFM_USER=lastfm_username
-LASTFM_BASE_URL=https://ws.audioscrobbler.com/2.0/
+KOITO_BASE_URL=https://koito.glutesha.me/
 WEBRING_BASE_URL=https://webring.otomir23.me/
 WEBRING_SLUG=your_slug
 ```
